@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Anish Gupta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #fbfaf7; overflow: hidden; }
+  body {
+    font-family: "EB Garamond", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
+    color: #1c1a17;
+  }
+  canvas { display: block; }
+
+  .stage {
+    position: fixed; inset: 0;
+    background: #fbfaf7;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .scaler { transform-origin: center center; }
+
+  .site-root {
+    position: relative;
+    width: 1280px; height: 800px;
+    overflow: hidden;
+    background: #fbfaf7;
+    color: #1c1a17;
+  }
+  .landscape-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scrim {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+      rgba(251,250,247,0.85) 0%,
+      rgba(251,250,247,0.2) 35%,
+      rgba(251,250,247,0.2) 65%,
+      rgba(251,250,247,0.85) 100%);
+  }
+  .content {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%;
+    padding: 40px 92px;
+    display: flex; flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  .header { display: flex; justify-content: space-between; align-items: baseline; }
+  .brand { font-size: 18px; font-weight: 500; letter-spacing: 0.01em; }
+  .nav { display: flex; gap: 22px; font-size: 14px; font-style: italic; }
+  .nav a {
+    color: #1c1a17;
+    text-decoration: none;
+    border-bottom: 0.5px solid rgba(28,26,23,0.4);
+    padding-bottom: 1px;
+  }
+
+  .main {
+    flex: 1;
+    display: flex; flex-direction: column;
+    gap: 22px;
+    padding-top: 56px;
+    max-width: 920px;
+  }
+  .lede {
+    font-size: 24px; line-height: 1.4; margin: 0;
+    max-width: 760px;
+    font-weight: 400; letter-spacing: -0.005em;
+  }
+  .hl { background: linear-gradient(transparent 62%, rgba(190,70,50,0.22) 62%); }
+
+  .section { display: flex; flex-direction: column; gap: 8px; }
+  .h2 {
+    font-size: 12px; letter-spacing: 0.24em;
+    text-transform: uppercase; font-weight: 600;
+    margin: 0 0 6px;
+    color: rgba(28,26,23,0.65);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  .think-list {
+    margin: 0; padding: 0 0 0 20px;
+    font-size: 17px; line-height: 1.55;
+    color: rgba(28,26,23,0.88);
+    list-style-type: "— ";
+  }
+
+  .twocol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    margin-top: 4px;
+  }
+  .col { display: flex; flex-direction: column; }
+  .dl {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    column-gap: 14px; row-gap: 6px;
+    margin: 0;
+    font-size: 15px; line-height: 1.5;
+  }
+  .dt { font-variant-numeric: tabular-nums; color: rgba(28,26,23,0.55); font-style: italic; }
+  .dd { margin: 0; }
+  .muted { color: rgba(28,26,23,0.55); }
+  .inline {
+    color: #b14534; text-decoration: none;
+    border-bottom: 0.5px solid rgba(177,69,52,0.4);
+  }
+
+  .footer {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; font-style: italic;
+    color: rgba(28,26,23,0.55);
+  }
+  .traj-key { font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="scaler">
+    <div class="site-root">
+      <canvas class="landscape-canvas"></canvas>
+      <div class="scrim"></div>
+      <div class="content">
+        <header class="header">
+          <div class="brand">Anish Gupta</div>
+          <nav class="nav">
+            <a href="#">notes</a>
+            <a href="#">reading</a>
+            <a href="mailto:">email</a>
+            <a href="https://github.com/agupta">github</a>
+            <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
+          </nav>
+        </header>
+
+        <main class="main">
+          <p class="lede">
+            Quantitative trader. Mathematician by training. I work on
+            systematic crypto and think about<span class="hl"> statistics, markets, and models</span>
+            &mdash; especially when the data won&rsquo;t sit still.
+          </p>
+
+          <section class="section">
+            <h2 class="h2">Interests</h2>
+            <ul class="think-list">
+              <li>What we actually know vs. what we think we know.</li>
+              <li>How a trade survives contact with the market.</li>
+              <li>Whether a model lives past Monday.</li>
+            </ul>
+          </section>
+
+          <div class="twocol">
+            <section class="col">
+              <h2 class="h2">Background</h2>
+              <dl class="dl">
+                <dt class="dt">2022&ndash;23</dt>
+                <dd class="dd">
+                  <strong>Part&nbsp;III Mathematics</strong>, Cambridge
+                  <span class="muted">(statistics track)</span>.
+                </dd>
+                <dt class="dt">Summer&nbsp;2020</dt>
+                <dd class="dd">
+                  <strong>RL for fluid control</strong>.
+                  <span class="muted"> Undergraduate research project supervised by [supervisor], Warwick.</span>
+                </dd>
+                <dt class="dt">2019&ndash;22</dt>
+                <dd class="dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
+              </dl>
+            </section>
+
+            <section class="col">
+              <h2 class="h2">Work</h2>
+              <dl class="dl">
+                <dt class="dt">2025&ndash;</dt>
+                <dd class="dd"><strong>Quant Trader</strong>, crypto HFT <span class="muted">(name withheld)</span></dd>
+                <dt class="dt">2024&ndash;25</dt>
+                <dd class="dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="inline">0wrap.xyz</a></dd>
+                <dt class="dt">2023&ndash;24</dt>
+                <dd class="dd"><strong>Quant Trader</strong>, DRW</dd>
+                <dt class="dt">2021&ndash;22</dt>
+                <dd class="dd"><span class="muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
+              </dl>
+            </section>
+          </div>
+        </main>
+
+        <footer class="footer">
+          <span><span class="traj-key">ẋ(t) = &minus;&nabla;φ(x)</span> &mdash; cursor sets the initial condition.</span>
+          <span>2026</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="landscape-engine.js"></script>
+<script>
+  (function () {
+    var scaler = document.querySelector('.scaler');
+    function compute() {
+      var s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+      scaler.style.transform = 'scale(' + s + ')';
+    }
+    compute();
+    window.addEventListener('resize', compute);
+
+    var canvas = document.querySelector('.landscape-canvas');
+    var root = document.querySelector('.site-root');
+    window.setupLossLandscape(canvas, root, {
+      bg: '#fbfaf7',
+      basinRGB: [60, 90, 140],
+      hillRGB:  [140, 80, 50],
+      minimaStroke: 'rgba(60,90,140,0.55)',
+      trajRGB: [190, 70, 50],
+      tracerOuterRGB: [230, 110, 80],
+      tracerInnerRGB: [255, 220, 200],
+      cursorFill: 'rgba(190,70,50,1)',
+      cursorRing: 'rgba(190,70,50,0.4)',
+      contourBoost: 1.0,
+    });
+  })();
+</script>
+</body>
+</html>
