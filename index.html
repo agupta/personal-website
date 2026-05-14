@@ -3,21 +3,35 @@
 <head>
 <meta charset="utf-8" />
 <title>Anish Gupta</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  html, body { margin: 0; padding: 0; background: #fbfaf7; overflow: hidden; }
+  html, body { margin: 0; padding: 0; background: #ecebe2; }
   body {
     font-family: "EB Garamond", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
-    color: #1c1a17;
+    color: #1a1c18;
   }
   canvas { display: block; }
 
+  .layout-desktop, .layout-mobile { display: none; }
+
+  /* Below 800px we hand off to a flowing mobile document; above, the fixed
+     1280×800 design is scaled to fit. */
+  @media (min-width: 800px) {
+    html, body { overflow: hidden; }
+    .layout-desktop { display: block; }
+  }
+  @media (max-width: 799px) {
+    html, body { overflow: auto; }
+    .layout-mobile { display: block; }
+  }
+
+  /* ---------- desktop ---------- */
   .stage {
     position: fixed; inset: 0;
-    background: #fbfaf7;
+    background: #ecebe2;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }
@@ -27,18 +41,18 @@
     position: relative;
     width: 1280px; height: 800px;
     overflow: hidden;
-    background: #fbfaf7;
-    color: #1c1a17;
+    background: #ecebe2;
+    color: #1a1c18;
   }
   .landscape-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .scrim {
     position: absolute; inset: 0;
     pointer-events: none;
     background: linear-gradient(180deg,
-      rgba(251,250,247,0.85) 0%,
-      rgba(251,250,247,0.2) 35%,
-      rgba(251,250,247,0.2) 65%,
-      rgba(251,250,247,0.85) 100%);
+      rgba(236,235,226,0.85) 0%,
+      rgba(236,235,226,0.2) 35%,
+      rgba(236,235,226,0.2) 65%,
+      rgba(236,235,226,0.85) 100%);
   }
   .content {
     position: relative; z-index: 2;
@@ -52,9 +66,9 @@
   .brand { font-size: 18px; font-weight: 500; letter-spacing: 0.01em; }
   .nav { display: flex; gap: 22px; font-size: 14px; font-style: italic; }
   .nav a {
-    color: #1c1a17;
+    color: #1a1c18;
     text-decoration: none;
-    border-bottom: 0.5px solid rgba(28,26,23,0.4);
+    border-bottom: 0.5px solid rgba(26,28,24,0.4);
     padding-bottom: 1px;
   }
 
@@ -70,20 +84,20 @@
     max-width: 760px;
     font-weight: 400; letter-spacing: -0.005em;
   }
-  .hl { background: linear-gradient(transparent 62%, rgba(190,70,50,0.22) 62%); }
+  .hl { background: linear-gradient(transparent 62%, rgba(55,110,80,0.22) 62%); }
 
   .section { display: flex; flex-direction: column; gap: 8px; }
   .h2 {
     font-size: 12px; letter-spacing: 0.24em;
     text-transform: uppercase; font-weight: 600;
     margin: 0 0 6px;
-    color: rgba(28,26,23,0.65);
+    color: rgba(26,28,24,0.65);
     font-family: "JetBrains Mono", ui-monospace, monospace;
   }
   .think-list {
     margin: 0; padding: 0 0 0 20px;
     font-size: 17px; line-height: 1.55;
-    color: rgba(28,26,23,0.88);
+    color: rgba(26,28,24,0.88);
     list-style-type: "— ";
   }
 
@@ -101,125 +115,321 @@
     margin: 0;
     font-size: 15px; line-height: 1.5;
   }
-  .dt { font-variant-numeric: tabular-nums; color: rgba(28,26,23,0.55); font-style: italic; }
+  .dt { font-variant-numeric: tabular-nums; color: rgba(26,28,24,0.55); font-style: italic; }
   .dd { margin: 0; }
-  .muted { color: rgba(28,26,23,0.55); }
+  .muted { color: rgba(26,28,24,0.55); }
   .inline {
-    color: #b14534; text-decoration: none;
-    border-bottom: 0.5px solid rgba(177,69,52,0.4);
+    color: #376e50; text-decoration: none;
+    border-bottom: 0.5px solid rgba(55,110,80,0.4);
   }
 
   .footer {
     display: flex; justify-content: space-between; align-items: baseline;
     font-size: 12px; font-style: italic;
-    color: rgba(28,26,23,0.55);
+    color: rgba(26,28,24,0.55);
   }
   .traj-key { font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; }
+
+  /* ---------- mobile ---------- */
+  .layout-mobile {
+    position: fixed; inset: 0; overflow: hidden;
+    background: #ecebe2; color: #1a1c18;
+    font-family: "EB Garamond", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
+  }
+  .m-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    /* Engine listens on the root; canvas itself doesn't intercept taps. */
+    pointer-events: none;
+  }
+  .m-scrim {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(180deg,
+      rgba(236,235,226,0.92) 0%,
+      rgba(236,235,226,0.55) 30%,
+      rgba(236,235,226,0.55) 70%,
+      rgba(236,235,226,0.92) 100%);
+  }
+  .m-scroll {
+    position: absolute; inset: 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px 22px 40px;
+    display: flex; flex-direction: column; gap: 28px;
+    z-index: 2;
+  }
+  .m-header { display: flex; flex-direction: column; gap: 10px; }
+  .m-brand { font-size: 17px; font-weight: 500; letter-spacing: 0.01em; }
+  .m-nav { display: flex; gap: 16px; font-size: 14px; font-style: italic; flex-wrap: wrap; }
+  .m-nav a {
+    color: #1a1c18; text-decoration: none;
+    border-bottom: 0.5px solid rgba(26,28,24,0.4); padding-bottom: 1px;
+  }
+  .m-main { display: flex; flex-direction: column; gap: 24px; }
+  .m-lede {
+    font-size: 22px; line-height: 1.38; margin: 0;
+    font-weight: 400; letter-spacing: -0.005em;
+  }
+  .m-hl { background: linear-gradient(transparent 62%, rgba(55,110,80,0.22) 62%); }
+  .m-section { display: flex; flex-direction: column; gap: 10px; }
+  .m-h2 {
+    font-size: 11px; letter-spacing: 0.24em;
+    text-transform: uppercase; font-weight: 600; margin: 0;
+    color: rgba(26,28,24,0.65);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  .m-think-list {
+    margin: 0; padding: 0 0 0 18px;
+    font-size: 16px; line-height: 1.5;
+    color: rgba(26,28,24,0.88);
+    list-style-type: "— ";
+  }
+  /* Stacked dl: years sit above their entry, not in a column. */
+  .m-dl {
+    margin: 0; display: flex; flex-direction: column; gap: 10px;
+    font-size: 15px; line-height: 1.5;
+  }
+  .m-dt {
+    font-variant-numeric: tabular-nums; color: rgba(26,28,24,0.55); font-style: italic;
+    font-size: 12px; letter-spacing: 0.04em; margin-bottom: -4px;
+  }
+  .m-dd { margin: 0; }
+  .m-muted { color: rgba(26,28,24,0.55); }
+  .m-inline { color: #376e50; text-decoration: none; border-bottom: 0.5px solid rgba(55,110,80,0.4); }
+  .m-footer {
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: 11px; font-style: italic; color: rgba(26,28,24,0.55);
+    padding-top: 12px;
+  }
+  .m-traj-key { font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; }
 </style>
 </head>
 <body>
-<div class="stage">
-  <div class="scaler">
-    <div class="site-root">
-      <canvas class="landscape-canvas"></canvas>
-      <div class="scrim"></div>
-      <div class="content">
-        <header class="header">
-          <div class="brand">Anish Gupta</div>
-          <nav class="nav">
-            <a href="#">notes</a>
-            <a href="#">reading</a>
-            <a href="mailto:">email</a>
-            <a href="https://github.com/agupta">github</a>
-            <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
-          </nav>
-        </header>
 
-        <main class="main">
-          <p class="lede">
-            Quantitative trader. Mathematician by training. I work on
-            systematic crypto and think about<span class="hl"> statistics, markets, and models</span>
-            &mdash; especially when the data won&rsquo;t sit still.
-          </p>
+<!-- Desktop (≥800px): fixed 1280×800 frame scaled to fit. -->
+<div class="layout-desktop">
+  <div class="stage">
+    <div class="scaler">
+      <div class="site-root">
+        <canvas class="landscape-canvas"></canvas>
+        <div class="scrim"></div>
+        <div class="content">
+          <header class="header">
+            <div class="brand">Anish Gupta</div>
+            <nav class="nav">
+              <a href="https://github.com/agupta">github</a>
+              <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
+            </nav>
+          </header>
 
-          <section class="section">
-            <h2 class="h2">Interests</h2>
-            <ul class="think-list">
-              <li>What we actually know vs. what we think we know.</li>
-              <li>How a trade survives contact with the market.</li>
-              <li>Whether a model lives past Monday.</li>
-            </ul>
-          </section>
+          <main class="main">
+            <p class="lede">
+              Quantitative trader. Mathematician by training. I work on
+              systematic crypto and think about<span class="hl"> statistics, markets, and models</span>
+              &mdash; especially when the data won&rsquo;t sit still.
+            </p>
 
-          <div class="twocol">
-            <section class="col">
-              <h2 class="h2">Background</h2>
-              <dl class="dl">
-                <dt class="dt">2022&ndash;23</dt>
-                <dd class="dd">
-                  <strong>Part&nbsp;III Mathematics</strong>, Cambridge
-                  <span class="muted">(statistics track)</span>.
-                </dd>
-                <dt class="dt">Summer&nbsp;2020</dt>
-                <dd class="dd">
-                  <strong>RL for fluid control</strong>.
-                  <span class="muted"> Undergraduate research project supervised by [supervisor], Warwick.</span>
-                </dd>
-                <dt class="dt">2019&ndash;22</dt>
-                <dd class="dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
-              </dl>
+            <section class="section">
+              <h2 class="h2">Interests</h2>
+              <ul class="think-list">
+                <li>What we actually know vs. what we think we know.</li>
+                <li>How a trade survives contact with the market.</li>
+                <li>Whether a model lives past Monday.</li>
+              </ul>
             </section>
 
-            <section class="col">
-              <h2 class="h2">Work</h2>
-              <dl class="dl">
-                <dt class="dt">2025&ndash;</dt>
-                <dd class="dd"><strong>Quant Trader</strong>, crypto HFT <span class="muted">(name withheld)</span></dd>
-                <dt class="dt">2024&ndash;25</dt>
-                <dd class="dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="inline">0wrap.xyz</a></dd>
-                <dt class="dt">2023&ndash;24</dt>
-                <dd class="dd"><strong>Quant Trader</strong>, DRW</dd>
-                <dt class="dt">2021&ndash;22</dt>
-                <dd class="dd"><span class="muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
-              </dl>
-            </section>
-          </div>
-        </main>
+            <div class="twocol">
+              <section class="col">
+                <h2 class="h2">Background</h2>
+                <dl class="dl">
+                  <dt class="dt">2022&ndash;23</dt>
+                  <dd class="dd">
+                    <strong>Part&nbsp;III Mathematics</strong>, Cambridge
+                    <span class="muted">(statistics track)</span>.
+                  </dd>
+                  <dt class="dt">Summer&nbsp;2020</dt>
+                  <dd class="dd">
+                    <strong>RL for fluid control</strong>.
+                    <span class="muted"> Undergraduate research project supervised by Dr&nbsp;Radu Cimpeanu, Warwick.</span>
+                  </dd>
+                  <dt class="dt">2019&ndash;22</dt>
+                  <dd class="dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
+                </dl>
+              </section>
 
-        <footer class="footer">
-          <span><span class="traj-key">ẋ(t) = &minus;&nabla;φ(x)</span> &mdash; cursor sets the initial condition.</span>
-          <span>2026</span>
-        </footer>
+              <section class="col">
+                <h2 class="h2">Work</h2>
+                <dl class="dl">
+                  <dt class="dt">2025&ndash;</dt>
+                  <dd class="dd"><strong>Quant Trader</strong>, crypto HFT <span class="muted">(name withheld)</span></dd>
+                  <dt class="dt">2024&ndash;25</dt>
+                  <dd class="dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="inline">0wrap.xyz</a></dd>
+                  <dt class="dt">2023&ndash;24</dt>
+                  <dd class="dd"><strong>Quant Trader</strong>, DRW</dd>
+                  <dt class="dt">2021&ndash;22</dt>
+                  <dd class="dd"><span class="muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
+                </dl>
+              </section>
+            </div>
+          </main>
+
+          <footer class="footer">
+            <span><span class="traj-key">ẋ(t) = &minus;&nabla;φ(x)</span> &mdash; cursor sets the initial condition. Click to release a swarm.</span>
+            <span>2026</span>
+          </footer>
+        </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Mobile (<800px): flowing document, full-bleed fixed landscape canvas. -->
+<div class="layout-mobile">
+  <canvas class="m-canvas"></canvas>
+  <div class="m-scrim"></div>
+  <div class="m-scroll">
+    <header class="m-header">
+      <div class="m-brand">Anish Gupta</div>
+      <nav class="m-nav">
+        <a href="https://github.com/agupta">github</a>
+        <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
+      </nav>
+    </header>
+
+    <main class="m-main">
+      <p class="m-lede">
+        Quantitative trader. Mathematician by training. I work on systematic
+        crypto and think about<span class="m-hl"> statistics, markets, and models</span>
+        &mdash; especially when the data won&rsquo;t sit still.
+      </p>
+
+      <section class="m-section">
+        <h2 class="m-h2">Interests</h2>
+        <ul class="m-think-list">
+          <li>What we actually know vs. what we think we know.</li>
+          <li>How a trade survives contact with the market.</li>
+          <li>Whether a model lives past Monday.</li>
+        </ul>
+      </section>
+
+      <section class="m-section">
+        <h2 class="m-h2">Background</h2>
+        <dl class="m-dl">
+          <dt class="m-dt">2022&ndash;23</dt>
+          <dd class="m-dd">
+            <strong>Part&nbsp;III Mathematics</strong>, Cambridge
+            <span class="m-muted">(statistics track)</span>.
+          </dd>
+          <dt class="m-dt">Summer&nbsp;2020</dt>
+          <dd class="m-dd">
+            <strong>RL for fluid control</strong>.
+            <span class="m-muted"> Undergraduate research project supervised by Dr&nbsp;Radu Cimpeanu, Warwick.</span>
+          </dd>
+          <dt class="m-dt">2019&ndash;22</dt>
+          <dd class="m-dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
+        </dl>
+      </section>
+
+      <section class="m-section">
+        <h2 class="m-h2">Work</h2>
+        <dl class="m-dl">
+          <dt class="m-dt">2025&ndash;</dt>
+          <dd class="m-dd"><strong>Quant Trader</strong>, crypto HFT <span class="m-muted">(name withheld)</span></dd>
+          <dt class="m-dt">2024&ndash;25</dt>
+          <dd class="m-dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="m-inline">0wrap.xyz</a></dd>
+          <dt class="m-dt">2023&ndash;24</dt>
+          <dd class="m-dd"><strong>Quant Trader</strong>, DRW</dd>
+          <dt class="m-dt">2021&ndash;22</dt>
+          <dd class="m-dd"><span class="m-muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="m-footer">
+      <span class="m-traj-key">ẋ(t) = &minus;&nabla;φ(x)</span>
+      <span>Tap to release a swarm. &copy; 2026</span>
+    </footer>
   </div>
 </div>
 
 <script src="landscape-engine.js"></script>
 <script>
   (function () {
-    var scaler = document.querySelector('.scaler');
-    function compute() {
-      var s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
-      scaler.style.transform = 'scale(' + s + ')';
-    }
-    compute();
-    window.addEventListener('resize', compute);
+    var BREAKPOINT = 800;
+    var PALETTE = {
+      bg: '#ecebe2',
+      basinRGB: [60, 95, 70],
+      hillRGB:  [120, 100, 70],
+      minimaStroke: 'rgba(60, 95, 70, 0.55)',
+      trajRGB: [55, 110, 80],
+      tracerOuterRGB: [110, 160, 120],
+      tracerInnerRGB: [230, 240, 225],
+      cursorFill: 'rgba(55, 110, 80, 1)',
+      cursorRing: 'rgba(55, 110, 80, 0.35)',
+    };
 
-    var canvas = document.querySelector('.landscape-canvas');
-    var root = document.querySelector('.site-root');
-    window.setupLossLandscape(canvas, root, {
-      bg: '#fbfaf7',
-      basinRGB: [60, 90, 140],
-      hillRGB:  [140, 80, 50],
-      minimaStroke: 'rgba(60,90,140,0.55)',
-      trajRGB: [190, 70, 50],
-      tracerOuterRGB: [230, 110, 80],
-      tracerInnerRGB: [255, 220, 200],
-      cursorFill: 'rgba(190,70,50,1)',
-      cursorRing: 'rgba(190,70,50,0.4)',
-      contourBoost: 1.0,
-    });
+    var cleanup = null;
+    var mode = null;
+
+    function mountDesktop() {
+      var scaler = document.querySelector('.scaler');
+      var canvas = document.querySelector('.landscape-canvas');
+      var root = document.querySelector('.site-root');
+      var rescale = function () {
+        var s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+        scaler.style.transform = 'scale(' + s + ')';
+      };
+      rescale();
+      var teardown = window.setupLossLandscape(canvas, root, Object.assign({}, PALETTE, {
+        contourBoost: 1.0,
+      }));
+      window.addEventListener('resize', rescale);
+      return function () {
+        window.removeEventListener('resize', rescale);
+        teardown();
+      };
+    }
+
+    function mountMobile() {
+      var canvas = document.querySelector('.m-canvas');
+      var root = document.querySelector('.layout-mobile');
+      var teardown = null;
+      var pending = null;
+      function init() {
+        if (teardown) teardown();
+        teardown = window.setupLossLandscape(canvas, root, Object.assign({}, PALETTE, {
+          width: window.innerWidth,
+          height: window.innerHeight,
+          contourBoost: 1.2,
+        }));
+      }
+      init();
+      // Coalesce resize/rotate so we only re-init once per frame during pinch
+      // or orientation changes.
+      var onResize = function () {
+        if (pending) cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(function () { init(); pending = null; });
+      };
+      window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', onResize);
+      return function () {
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('orientationchange', onResize);
+        if (pending) cancelAnimationFrame(pending);
+        if (teardown) teardown();
+      };
+    }
+
+    function pick() {
+      var next = window.innerWidth < BREAKPOINT ? 'mobile' : 'desktop';
+      if (next === mode) return;
+      if (cleanup) cleanup();
+      mode = next;
+      cleanup = next === 'mobile' ? mountMobile() : mountDesktop();
+    }
+
+    pick();
+    // Re-evaluate on every resize so dragging the window across the
+    // breakpoint swaps layouts cleanly.
+    window.addEventListener('resize', pick);
   })();
 </script>
 </body>
