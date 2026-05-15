@@ -302,7 +302,7 @@
 
           <footer class="footer">
             <span><span class="traj-key">ẋ(t) = &minus;&nabla;φ(x)</span> &mdash; cursor sets the initial condition. Click to release a swarm.</span>
-            <span>2026</span>
+            <span id="year-desktop"></span>
           </footer>
         </div>
       </div>
@@ -374,7 +374,7 @@
 
     <footer class="m-footer">
       <span class="m-traj-key">ẋ(t) = &minus;&nabla;φ(x)</span>
-      <span>Tap to release a swarm. &copy; 2026</span>
+      <span>Tap to release a swarm. &copy; <span id="year-mobile"></span></span>
     </footer>
   </div>
 </div>
@@ -383,6 +383,7 @@
 <script>
   (function () {
     var BREAKPOINT = 800;
+    document.querySelectorAll('#year-desktop, #year-mobile').forEach(function(el){ el.textContent = new Date().getFullYear(); });
     var PALETTE = {
       bg: '#ecebe2',
       basinRGB: [60, 95, 70],
