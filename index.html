@@ -350,9 +350,9 @@
   </div>
 </div>
 
-<script src="landscape-engine.js"></script>
+<script src="landscape-engine.js" defer></script>
 <script>
-  (function () {
+  document.addEventListener('DOMContentLoaded', function () {
     var BREAKPOINT = 800;
     var PALETTE = {
       bg: '#ecebe2',
@@ -430,7 +430,7 @@
     // Re-evaluate on every resize so dragging the window across the
     // breakpoint swaps layouts cleanly.
     window.addEventListener('resize', pick);
-  })();
+  });
 </script>
 </body>
 </html>

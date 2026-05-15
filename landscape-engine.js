@@ -230,6 +230,7 @@ window.setupLossLandscape = function setupLossLandscape(canvas, root, theme) {
   // each frame while the pointer is held, closes on pointerup.
   const stream = { active: false, x: 0, y: 0, accum: 0 };
   const onClick = (e) => {
+    if (e.target && e.target.closest && e.target.closest('a')) return;
     const r = canvas.getBoundingClientRect();
     const cx = (e.clientX - r.left) * (W / r.width);
     const cy = (e.clientY - r.top) * (H / r.height);
@@ -238,6 +239,7 @@ window.setupLossLandscape = function setupLossLandscape(canvas, root, theme) {
     stream.x = cx; stream.y = cy;
   };
   const onStreamMove = (e) => {
+    if (e.target && e.target.closest && e.target.closest('a')) return;
     if (!stream.active) return;
     const r = canvas.getBoundingClientRect();
     stream.x = (e.clientX - r.left) * (W / r.width);
@@ -269,6 +271,8 @@ window.setupLossLandscape = function setupLossLandscape(canvas, root, theme) {
   }
 
   let raf;
+  const REDUCED_MOTION = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TRAJ_LEN = 80;
   // Step sizes scale with viewport so trajectories cover the same fraction
   // of the landscape at any size.
@@ -277,6 +281,8 @@ window.setupLossLandscape = function setupLossLandscape(canvas, root, theme) {
     mouse.x += (mouse.target.x - mouse.x) * 0.14;
     mouse.y += (mouse.target.y - mouse.y) * 0.14;
     ctx.drawImage(off, 0, 0, W, H);
+
+    if (REDUCED_MOTION) return;
 
     // Trajectory via SGD-with-momentum (continuous gradient flow in spirit).
     const traj = [];
@@ -436,11 +442,21 @@ window.setupLossLandscape = function setupLossLandscape(canvas, root, theme) {
   };
   draw();
 
+  const onVis = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+    } else if (!REDUCED_MOTION) {
+      draw();
+    }
+  };
+  document.addEventListener('visibilitychange', onVis);
+
   return () => {
     cancelAnimationFrame(raf);
     root.removeEventListener('pointermove', onMove);
     root.removeEventListener('pointermove', onStreamMove);
     root.removeEventListener('pointerdown', onClick);
     window.removeEventListener('pointerup', onUp);
+    document.removeEventListener('visibilitychange', onVis);
   };
 };
