@@ -31,27 +31,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  html, body { margin: 0; padding: 0; background: #ecebe2; }
+  /* Base styles describe the desktop layout (≥800px): a fixed 1280×800 stage
+     scaled to fit the viewport with a full-bleed canvas backdrop. The mobile
+     media query at the bottom unsets the scaling and lets the document flow. */
+  html, body { margin: 0; padding: 0; background: #ecebe2; overflow: hidden; }
   body {
     font-family: "EB Garamond", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
     color: #1a1c18;
   }
   canvas { display: block; }
 
-  .layout-desktop, .layout-mobile { display: none; }
-
-  /* Below 800px we hand off to a flowing mobile document; above, the fixed
-     1280×800 design is scaled to fit. */
-  @media (min-width: 800px) {
-    html, body { overflow: hidden; }
-    .layout-desktop { display: block; }
-  }
-  @media (max-width: 799px) {
-    html, body { overflow: auto; }
-    .layout-mobile { display: block; }
-  }
-
-  /* ---------- desktop ---------- */
   .stage {
     position: fixed; inset: 0;
     background: #ecebe2;
@@ -96,6 +85,11 @@
     text-decoration: none;
     border-bottom: 0.5px solid rgba(26,28,24,0.4);
     padding-bottom: 1px;
+  }
+  .nav a:focus-visible, .inline:focus-visible {
+    outline: 2px solid #376e50;
+    outline-offset: 3px;
+    border-radius: 1px;
   }
 
   .main {
@@ -156,229 +150,157 @@
   }
   .traj-key { font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; }
 
-  /* ---------- mobile ---------- */
-  .layout-mobile {
-    position: fixed; inset: 0; overflow: hidden;
-    background: #ecebe2; color: #1a1c18;
-    font-family: "EB Garamond", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
+  /* Mobile overrides (<800px). Stage stops being fixed/scaled; the canvas
+     stays a full-bleed fixed backdrop and content flows in a single
+     scrollable column. Typography and the dl layout tune for narrow widths. */
+  @media (max-width: 799px) {
+    html, body { overflow: auto; }
+
+    .stage {
+      position: static; inset: auto;
+      display: block;
+      background: transparent;
+      overflow: visible;
+    }
+    .scaler { transform: none; }
+    .site-root {
+      width: 100%; height: auto;
+    }
+
+    .scrim {
+      background: linear-gradient(180deg,
+        rgba(236,235,226,0.92) 0%,
+        rgba(236,235,226,0.55) 30%,
+        rgba(236,235,226,0.55) 70%,
+        rgba(236,235,226,0.92) 100%);
+    }
+
+    .content {
+      width: 100%; height: auto;
+      padding: 24px 22px 40px;
+      gap: 28px;
+    }
+
+    .header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .brand { font-size: 17px; }
+    .nav { gap: 16px; flex-wrap: wrap; }
+
+    .main {
+      gap: 24px;
+      padding-top: 0;
+      max-width: none;
+    }
+    .lede {
+      font-size: 22px; line-height: 1.38;
+      max-width: none;
+    }
+
+    .section { gap: 10px; }
+    .h2 {
+      font-size: 11px;
+      margin: 0;
+    }
+    .think-list {
+      padding: 0 0 0 18px;
+      font-size: 16px; line-height: 1.5;
+    }
+
+    /* Single-column stack: years sit above their entry. */
+    .twocol {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 0;
+    }
+    .dl {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .dt {
+      font-size: 12px; letter-spacing: 0.04em;
+      margin-bottom: -4px;
+    }
+
+    .footer {
+      flex-direction: column; align-items: flex-start;
+      gap: 4px;
+      font-size: 11px;
+      padding-top: 12px;
+    }
   }
-  .m-canvas {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    /* Engine listens on the root; canvas itself doesn't intercept taps. */
-    pointer-events: none;
-  }
-  .m-scrim {
-    position: fixed; inset: 0; pointer-events: none; z-index: 1;
-    background: linear-gradient(180deg,
-      rgba(236,235,226,0.92) 0%,
-      rgba(236,235,226,0.55) 30%,
-      rgba(236,235,226,0.55) 70%,
-      rgba(236,235,226,0.92) 100%);
-  }
-  .m-scroll {
-    position: absolute; inset: 0; overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 24px 22px 40px;
-    display: flex; flex-direction: column; gap: 28px;
-    z-index: 2;
-  }
-  .m-header { display: flex; flex-direction: column; gap: 10px; }
-  .m-brand { font-size: 17px; font-weight: 500; letter-spacing: 0.01em; }
-  .m-nav { display: flex; gap: 16px; font-size: 14px; font-style: italic; flex-wrap: wrap; }
-  .m-nav a {
-    color: #1a1c18; text-decoration: none;
-    border-bottom: 0.5px solid rgba(26,28,24,0.4); padding-bottom: 1px;
-  }
-  .nav a:focus-visible, .m-nav a:focus-visible,
-  .inline:focus-visible, .m-inline:focus-visible {
-    outline: 2px solid #376e50;
-    outline-offset: 3px;
-    border-radius: 1px;
-  }
-  .m-main { display: flex; flex-direction: column; gap: 24px; }
-  .m-lede {
-    font-size: 22px; line-height: 1.38; margin: 0;
-    font-weight: 400; letter-spacing: -0.005em;
-  }
-  .m-hl { background: linear-gradient(transparent 62%, rgba(55,110,80,0.22) 62%); }
-  .m-section { display: flex; flex-direction: column; gap: 10px; }
-  .m-h2 {
-    font-size: 11px; letter-spacing: 0.24em;
-    text-transform: uppercase; font-weight: 600; margin: 0;
-    color: rgba(26,28,24,0.72);
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-  }
-  .m-think-list {
-    margin: 0; padding: 0 0 0 18px;
-    font-size: 16px; line-height: 1.5;
-    color: rgba(26,28,24,0.88);
-    list-style-type: "— ";
-  }
-  /* Stacked dl: years sit above their entry, not in a column. */
-  .m-dl {
-    margin: 0; display: flex; flex-direction: column; gap: 10px;
-    font-size: 15px; line-height: 1.5;
-  }
-  .m-dt {
-    font-variant-numeric: tabular-nums; color: rgba(26,28,24,0.72); font-style: italic;
-    font-size: 12px; letter-spacing: 0.04em; margin-bottom: -4px;
-  }
-  .m-dd { margin: 0; }
-  .m-muted { color: rgba(26,28,24,0.72); }
-  .m-inline { color: #376e50; text-decoration: none; border-bottom: 0.5px solid rgba(55,110,80,0.4); }
-  .m-footer {
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: 11px; font-style: italic; color: rgba(26,28,24,0.72);
-    padding-top: 12px;
-  }
-  .m-traj-key { font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; }
 </style>
 </head>
 <body>
 
-<!-- Desktop (≥800px): fixed 1280×800 frame scaled to fit. -->
-<div class="layout-desktop">
-  <div class="stage">
-    <canvas class="landscape-canvas" aria-hidden="true"></canvas>
-    <div class="scrim"></div>
-    <div class="scaler">
-      <div class="site-root">
-        <div class="content">
-          <header class="header">
-            <div class="brand">Anish Gupta</div>
-            <nav class="nav">
-              <a href="https://github.com/agupta">github</a>
-              <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
-            </nav>
-          </header>
+<div class="stage">
+  <canvas class="landscape-canvas" aria-hidden="true"></canvas>
+  <div class="scrim"></div>
+  <div class="scaler">
+    <div class="site-root">
+      <div class="content">
+        <header class="header">
+          <div class="brand">Anish Gupta</div>
+          <nav class="nav">
+            <a href="https://github.com/agupta">github</a>
+            <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
+          </nav>
+        </header>
 
-          <main class="main">
-            <p class="lede">
-              Quantitative trader. Mathematician by training. I work on
-              systematic crypto and think about<span class="hl"> statistics, markets, and models</span>
-              &mdash; especially when the data won&rsquo;t sit still.
-            </p>
+        <main class="main">
+          <p class="lede">
+            Quantitative trader. Mathematician by training. I work on
+            systematic crypto and think about<span class="hl"> statistics, markets, and models</span>
+            &mdash; especially when the data won&rsquo;t sit still.
+          </p>
 
-            <section class="section">
-              <h2 class="h2">Interests</h2>
-              <ul class="think-list">
-                <li>What we actually know vs. what we think we know.</li>
-                <li>How a trade survives contact with the market.</li>
-                <li>Whether a model lives past Monday.</li>
-              </ul>
+          <section class="section">
+            <h2 class="h2">Interests</h2>
+            <ul class="think-list">
+              <li>What we actually know vs. what we think we know.</li>
+              <li>How a trade survives contact with the market.</li>
+              <li>Whether a model lives past Monday.</li>
+            </ul>
+          </section>
+
+          <div class="twocol">
+            <section class="col">
+              <h2 class="h2">Background</h2>
+              <dl class="dl">
+                <dt class="dt">2022&ndash;23</dt>
+                <dd class="dd">
+                  <strong>Part&nbsp;III Mathematics</strong>, Cambridge
+                  <span class="muted">(statistics track)</span>.
+                </dd>
+                <dt class="dt">Summer&nbsp;2020</dt>
+                <dd class="dd">
+                  <strong>RL for fluid control</strong>.
+                  <span class="muted"> Undergraduate research project supervised by Dr&nbsp;Radu Cimpeanu, Warwick.</span>
+                </dd>
+                <dt class="dt">2019&ndash;22</dt>
+                <dd class="dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
+              </dl>
             </section>
 
-            <div class="twocol">
-              <section class="col">
-                <h2 class="h2">Background</h2>
-                <dl class="dl">
-                  <dt class="dt">2022&ndash;23</dt>
-                  <dd class="dd">
-                    <strong>Part&nbsp;III Mathematics</strong>, Cambridge
-                    <span class="muted">(statistics track)</span>.
-                  </dd>
-                  <dt class="dt">Summer&nbsp;2020</dt>
-                  <dd class="dd">
-                    <strong>RL for fluid control</strong>.
-                    <span class="muted"> Undergraduate research project supervised by Dr&nbsp;Radu Cimpeanu, Warwick.</span>
-                  </dd>
-                  <dt class="dt">2019&ndash;22</dt>
-                  <dd class="dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
-                </dl>
-              </section>
+            <section class="col">
+              <h2 class="h2">Work</h2>
+              <dl class="dl">
+                <dt class="dt">2025&ndash;</dt>
+                <dd class="dd"><strong>Quant Trader</strong>, crypto HFT <span class="muted">(name withheld)</span></dd>
+                <dt class="dt">2024&ndash;25</dt>
+                <dd class="dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="inline">0wrap.xyz</a></dd>
+                <dt class="dt">2023&ndash;24</dt>
+                <dd class="dd"><strong>Quant Trader</strong>, DRW</dd>
+                <dt class="dt">2021&ndash;22</dt>
+                <dd class="dd"><span class="muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
+              </dl>
+            </section>
+          </div>
+        </main>
 
-              <section class="col">
-                <h2 class="h2">Work</h2>
-                <dl class="dl">
-                  <dt class="dt">2025&ndash;</dt>
-                  <dd class="dd"><strong>Quant Trader</strong>, crypto HFT <span class="muted">(name withheld)</span></dd>
-                  <dt class="dt">2024&ndash;25</dt>
-                  <dd class="dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="inline">0wrap.xyz</a></dd>
-                  <dt class="dt">2023&ndash;24</dt>
-                  <dd class="dd"><strong>Quant Trader</strong>, DRW</dd>
-                  <dt class="dt">2021&ndash;22</dt>
-                  <dd class="dd"><span class="muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
-                </dl>
-              </section>
-            </div>
-          </main>
-
-          <footer class="footer">
-            <span><span class="traj-key">ẋ(t) = &minus;&nabla;φ(x)</span> &mdash; cursor sets the initial condition. Click to release a swarm.</span>
-            <span id="year-desktop"></span>
-          </footer>
-        </div>
+        <footer class="footer">
+          <span><span class="traj-key">ẋ(t) = &minus;&nabla;φ(x)</span> &mdash; cursor sets the initial condition. Click to release a swarm.</span>
+          <span id="year"></span>
+        </footer>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- Mobile (<800px): flowing document, full-bleed fixed landscape canvas. -->
-<div class="layout-mobile">
-  <canvas class="m-canvas" aria-hidden="true"></canvas>
-  <div class="m-scrim"></div>
-  <div class="m-scroll">
-    <header class="m-header">
-      <div class="m-brand">Anish Gupta</div>
-      <nav class="m-nav">
-        <a href="https://github.com/agupta">github</a>
-        <a href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
-      </nav>
-    </header>
-
-    <main class="m-main">
-      <p class="m-lede">
-        Quantitative trader. Mathematician by training. I work on systematic
-        crypto and think about<span class="m-hl"> statistics, markets, and models</span>
-        &mdash; especially when the data won&rsquo;t sit still.
-      </p>
-
-      <section class="m-section">
-        <h2 class="m-h2">Interests</h2>
-        <ul class="m-think-list">
-          <li>What we actually know vs. what we think we know.</li>
-          <li>How a trade survives contact with the market.</li>
-          <li>Whether a model lives past Monday.</li>
-        </ul>
-      </section>
-
-      <section class="m-section">
-        <h2 class="m-h2">Background</h2>
-        <dl class="m-dl">
-          <dt class="m-dt">2022&ndash;23</dt>
-          <dd class="m-dd">
-            <strong>Part&nbsp;III Mathematics</strong>, Cambridge
-            <span class="m-muted">(statistics track)</span>.
-          </dd>
-          <dt class="m-dt">Summer&nbsp;2020</dt>
-          <dd class="m-dd">
-            <strong>RL for fluid control</strong>.
-            <span class="m-muted"> Undergraduate research project supervised by Dr&nbsp;Radu Cimpeanu, Warwick.</span>
-          </dd>
-          <dt class="m-dt">2019&ndash;22</dt>
-          <dd class="m-dd"><strong>BSc Mathematics</strong>, Warwick.</dd>
-        </dl>
-      </section>
-
-      <section class="m-section">
-        <h2 class="m-h2">Work</h2>
-        <dl class="m-dl">
-          <dt class="m-dt">2025&ndash;</dt>
-          <dd class="m-dd"><strong>Quant Trader</strong>, crypto HFT <span class="m-muted">(name withheld)</span></dd>
-          <dt class="m-dt">2024&ndash;25</dt>
-          <dd class="m-dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="m-inline">0wrap.xyz</a></dd>
-          <dt class="m-dt">2023&ndash;24</dt>
-          <dd class="m-dd"><strong>Quant Trader</strong>, DRW</dd>
-          <dt class="m-dt">2021&ndash;22</dt>
-          <dd class="m-dd"><span class="m-muted">Internships at DRW &amp; Mako; co-founded Cede at Warwick.</span></dd>
-        </dl>
-      </section>
-    </main>
-
-    <footer class="m-footer">
-      <span class="m-traj-key">ẋ(t) = &minus;&nabla;φ(x)</span>
-      <span>Tap to release a swarm. &copy; <span id="year-mobile"></span></span>
-    </footer>
   </div>
 </div>
 
@@ -386,7 +308,8 @@
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     var BREAKPOINT = 800;
-    document.querySelectorAll('#year-desktop, #year-mobile').forEach(function(el){ el.textContent = new Date().getFullYear(); });
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
     var PALETTE = {
       bg: '#ecebe2',
       basinRGB: [60, 95, 70],
@@ -423,7 +346,6 @@
         }));
       }
       init();
-      // Coalesce resize so we only re-init once per frame during drags.
       var onResize = function () {
         if (pending) cancelAnimationFrame(pending);
         pending = requestAnimationFrame(function () { init(); pending = null; });
@@ -432,13 +354,14 @@
       return function () {
         window.removeEventListener('resize', onResize);
         if (pending) cancelAnimationFrame(pending);
+        scaler.style.transform = '';
         if (teardown) teardown();
       };
     }
 
     function mountMobile() {
-      var canvas = document.querySelector('.m-canvas');
-      var root = document.querySelector('.layout-mobile');
+      var canvas = document.querySelector('.landscape-canvas');
+      var root = document.body;
       var teardown = null;
       var pending = null;
       function init() {
