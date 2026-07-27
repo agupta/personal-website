@@ -1,0 +1,286 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  Generator for /og-image-v2.png (the link preview card).
+
+  Renders the loss landscape at 2x, then export:
+
+    google-chrome --headless --disable-gpu --hide-scrollbars \
+      --force-device-scale-factor=2 --virtual-time-budget=8000 \
+      --window-size=1200,630 --screenshot=shot2x.png tools/og-image.html
+
+    python3 -c "from PIL import Image; \
+      Image.open('shot2x.png').convert('RGB').resize((1200,630), Image.LANCZOS) \
+        .quantize(colors=256).save('og-image-v2.png', optimize=True)"
+
+  The field here is authored for 1200x630 and is deliberately bolder than the
+  live site's background — the card has to read at LinkedIn thumbnail size.
+  Bump the filename when the art changes; LinkedIn caches previews by URL.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=EB+Garamond:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#ecebe2;}
+  #c{display:block;width:1200px;height:630px;}
+  .probe{position:absolute;left:-9999px;font-family:"EB Garamond";}
+  .probe2{position:absolute;left:-9999px;font-family:"JetBrains Mono";}
+</style>
+</head>
+<body>
+<span class="probe">probe</span><span class="probe2">probe</span>
+<canvas id="c" width="2400" height="1260"></canvas>
+<script>
+const W = 1200, H = 630;
+const BG = '#ecebe2';
+const INK = '#1a1c18';
+const GREEN = [55,110,80];
+const BASIN = [46,86,64];
+const HILL  = [122,101,66];
+
+const ctx = document.getElementById('c').getContext('2d');
+ctx.scale(2,2);  // 2x backing store; downsampled to 1200x630 on export
+const rgba = (c,a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+// --- field -----------------------------------------------------------------
+const wells = [
+  { x: 300, y: 215, a: -2.0, s: 155 },
+  { x: 855, y: 165, a: -1.35, s: 130 },
+  { x: 985, y: 455, a: -2.1, s: 175 },
+  { x: 600, y: 400, a: -1.1, s: 120 },
+  { x: 1165, y: 105, a: +1.4, s: 165 },
+  { x: 105, y: 590, a: +1.1, s: 155 },
+  { x: 735, y: 300, a: +0.75, s: 100 },
+  { x: 430, y: 585, a: +0.8, s: 130 },
+];
+const f = (x,y) => {
+  let v = 0;
+  for (const w of wells) {
+    const dx = x-w.x, dy = y-w.y;
+    v += w.a * Math.exp(-(dx*dx+dy*dy)/(w.s*w.s));
+  }
+  return v;
+};
+const grad = (x,y) => {
+  let gx=0, gy=0;
+  for (const w of wells) {
+    const dx = x-w.x, dy = y-w.y;
+    const e = w.a * Math.exp(-(dx*dx+dy*dy)/(w.s*w.s));
+    gx += e * (-2*dx/(w.s*w.s));
+    gy += e * (-2*dy/(w.s*w.s));
+  }
+  return [gx,gy];
+};
+
+ctx.fillStyle = BG;
+ctx.fillRect(0,0,W,H);
+
+// --- basin shading ---------------------------------------------------------
+// Soft tint so the wells read as depth even at thumbnail size.
+for (const w of wells) {
+  const g = ctx.createRadialGradient(w.x,w.y,0,w.x,w.y,w.s*1.9);
+  const c = w.a < 0 ? BASIN : HILL;
+  const peak = Math.min(0.16, 0.085 * Math.abs(w.a));
+  g.addColorStop(0, rgba(c, peak));
+  g.addColorStop(1, rgba(c, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+}
+
+// --- contours (marching squares) -------------------------------------------
+const CELL = 6;
+const GW = Math.floor(W/CELL)+1, GH = Math.floor(H/CELL)+1;
+const field = new Float32Array(GW*GH);
+let fmin = Infinity, fmax = -Infinity;
+for (let j=0;j<GH;j++) for (let i=0;i<GW;i++) {
+  const v = f(i*CELL, j*CELL);
+  field[j*GW+i] = v;
+  if (v<fmin) fmin=v; if (v>fmax) fmax=v;
+}
+const N_LEVELS = 15;
+const levels = [];
+for (let k=1;k<N_LEVELS;k++) levels.push(fmin + (fmax-fmin)*(k/N_LEVELS));
+
+const interp = (v0,v1,l) => (l-v0)/(v1-v0);
+ctx.lineCap = 'round';
+for (const level of levels) {
+  const norm = Math.abs(level)/Math.max(Math.abs(fmin),Math.abs(fmax));
+  const isMin = level < 0;
+  ctx.strokeStyle = isMin ? rgba(BASIN, 0.20 + 0.42*norm) : rgba(HILL, 0.14 + 0.26*norm);
+  ctx.lineWidth = isMin ? 1.15 + 0.9*norm : 1.0 + 0.5*norm;
+  ctx.beginPath();
+  for (let j=0;j<GH-1;j++) for (let i=0;i<GW-1;i++) {
+    const a=field[j*GW+i], b=field[j*GW+i+1], c=field[(j+1)*GW+i+1], d=field[(j+1)*GW+i];
+    const idx = (a>level)|((b>level)<<1)|((c>level)<<2)|((d>level)<<3);
+    if (idx===0||idx===15) continue;
+    const x0=i*CELL, y0=j*CELL, x1=x0+CELL, y1=y0+CELL;
+    const top=()=>[x0+interp(a,b,level)*CELL, y0];
+    const right=()=>[x1, y0+interp(b,c,level)*CELL];
+    const bottom=()=>[x0+interp(d,c,level)*CELL, y1];
+    const left=()=>[x0, y0+interp(a,d,level)*CELL];
+    const seg=(p,q)=>{ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);};
+    switch(idx){
+      case 1: case 14: seg(left(),top()); break;
+      case 2: case 13: seg(top(),right()); break;
+      case 3: case 12: seg(left(),right()); break;
+      case 4: case 11: seg(right(),bottom()); break;
+      case 5: seg(left(),top()); seg(right(),bottom()); break;
+      case 6: case 9: seg(top(),bottom()); break;
+      case 7: case 8: seg(left(),bottom()); break;
+      case 10: seg(left(),bottom()); seg(top(),right()); break;
+    }
+  }
+  ctx.stroke();
+}
+
+// --- descent trajectories ---------------------------------------------------
+// Decaying step size + light momentum: the path spirals in and *settles*
+// instead of ringing around the minimum forever.
+const descend = (sx, sy, steps, lr, mom) => {
+  const pts = [];
+  let x=sx, y=sy, vx=0, vy=0;
+  for (let k=0;k<steps;k++) {
+    pts.push([x,y]);
+    const [gx,gy] = grad(x,y);
+    const glen = Math.hypot(gx,gy);
+    const step = lr * Math.pow(0.978, k);
+    if (glen < 0.0004) break;
+    const nx = gx/(glen+1e-6), ny = gy/(glen+1e-6);
+    vx = mom*vx - step*nx; vy = mom*vy - step*ny;
+    x += vx; y += vy;
+    // Stop on arrival rather than letting momentum scribble a spiral.
+    let arrived = false;
+    for (const w of wells) {
+      if (w.a >= 0) continue;
+      if (Math.hypot(x-w.x, y-w.y) < 18) { pts.push([w.x, w.y]); arrived = true; break; }
+    }
+    if (arrived) break;
+    if (Math.hypot(vx,vy) < 0.25 && k > 20) { pts.push([x,y]); break; }
+    if (x<-30||x>W+30||y<-30||y>H+30) break;
+  }
+  return pts;
+};
+
+// Starts sit on hill flanks and ridges, so each run sweeps around a maximum
+// before it falls — the curve is the point.
+const runs = [
+  { s:[700,262],  steps:200, lr:9,  mom:0.74, w:5.6 },
+  { s:[55,400],   steps:200, lr:9,  mom:0.74, w:5.4 },
+  { s:[1150,215], steps:200, lr:9,  mom:0.74, w:5.2 },
+  { s:[1120,610], steps:200, lr:9,  mom:0.74, w:5.0 },
+  { s:[660,575],  steps:200, lr:8,  mom:0.74, w:4.4 },
+];
+
+const drawPath = (pts, width) => {
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Halo in the page color: keeps the path legible where it crosses dense
+  // contour bands, without lightening the field itself.
+  ctx.strokeStyle = 'rgba(236,235,226,0.85)';
+  ctx.lineWidth = width + 5;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let k=1;k<pts.length;k++) ctx.lineTo(pts[k][0], pts[k][1]);
+  ctx.stroke();
+
+  for (let k=1;k<pts.length;k++) {
+    const tn = k/pts.length;
+    // Line thickens and deepens as it descends — the eye follows it downhill.
+    ctx.strokeStyle = rgba(GREEN, 0.72 + 0.26*tn);
+    ctx.lineWidth = width * (0.62 + 0.5*tn);
+    ctx.beginPath();
+    ctx.moveTo(pts[k-1][0], pts[k-1][1]);
+    ctx.lineTo(pts[k][0], pts[k][1]);
+    ctx.stroke();
+  }
+  // Chevron partway along — states the direction of travel: downhill.
+  const mi = Math.floor(pts.length*0.55);
+  if (mi > 2 && mi < pts.length-2) {
+    const [ax,ay] = pts[mi-2], [bx,by] = pts[mi+2];
+    const ang = Math.atan2(by-ay, bx-ax);
+    const L = width*2.3, spread = 2.5;
+    ctx.strokeStyle = rgba(GREEN, 0.95);
+    ctx.lineWidth = width*0.62;
+    ctx.beginPath();
+    ctx.moveTo(bx + Math.cos(ang+spread)*L, by + Math.sin(ang+spread)*L);
+    ctx.lineTo(bx, by);
+    ctx.lineTo(bx + Math.cos(ang-spread)*L, by + Math.sin(ang-spread)*L);
+    ctx.stroke();
+  }
+  // Start: hollow ring at the initial condition.
+  const p0 = pts[0];
+  ctx.fillStyle = 'rgba(236,235,226,0.9)';
+  ctx.beginPath(); ctx.arc(p0[0], p0[1], 9, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = rgba(GREEN, 0.85);
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(p0[0], p0[1], 7.5, 0, Math.PI*2); ctx.stroke();
+  // End: solid arrival bead.
+  const pe = pts[pts.length-1];
+  ctx.fillStyle = rgba(GREEN, 1);
+  ctx.beginPath(); ctx.arc(pe[0], pe[1], 6.5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = rgba(GREEN, 0.42);
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(pe[0], pe[1], 15, 0, Math.PI*2); ctx.stroke();
+};
+
+// --- type wash --------------------------------------------------------------
+// Fades in downward and out to the right, so it lifts the wordmark off the
+// contours without flattening the right half of the field.
+(function () {
+  const p = document.createElement('canvas');
+  p.width = W*2; p.height = H*2;
+  const pc = p.getContext('2d');
+  pc.scale(2,2);
+  const vert = pc.createLinearGradient(0, 320, 0, 630);
+  vert.addColorStop(0, 'rgba(236,235,226,0)');
+  vert.addColorStop(0.5, 'rgba(236,235,226,0.86)');
+  vert.addColorStop(1, 'rgba(236,235,226,0.92)');
+  pc.fillStyle = vert;
+  pc.fillRect(0, 320, W, 310);
+  const horiz = pc.createLinearGradient(560, 0, 880, 0);
+  horiz.addColorStop(0, 'rgba(0,0,0,0)');
+  horiz.addColorStop(1, 'rgba(0,0,0,1)');
+  pc.globalCompositeOperation = 'destination-out';
+  pc.fillStyle = horiz;
+  pc.fillRect(0, 0, W, H);
+  ctx.drawImage(p, 0, 0, W, H);
+})();
+
+for (const r of runs) drawPath(descend(r.s[0], r.s[1], r.steps, r.lr, r.mom), r.w);
+
+// Minima crosses.
+ctx.strokeStyle = rgba(BASIN, 0.75);
+ctx.lineWidth = 1.6;
+for (const w of wells) {
+  if (w.a >= 0) continue;
+  ctx.beginPath();
+  ctx.moveTo(w.x-7, w.y); ctx.lineTo(w.x+7, w.y);
+  ctx.moveTo(w.x, w.y-7); ctx.lineTo(w.x, w.y+7);
+  ctx.stroke();
+}
+
+// --- type -------------------------------------------------------------------
+ctx.textBaseline = 'alphabetic';
+ctx.textAlign = 'left';
+ctx.fillStyle = INK;
+ctx.font = '500 92px "EB Garamond", Georgia, serif';
+ctx.fillText('Anish Gupta', 76, 486);
+
+ctx.fillStyle = 'rgba(26,28,24,0.78)';
+ctx.font = 'italic 400 31px "EB Garamond", Georgia, serif';
+ctx.fillText('quantitative trader · mathematician by training', 79, 531);
+
+ctx.font = '500 18px "JetBrains Mono", ui-monospace, monospace';
+ctx.fillStyle = rgba(GREEN, 0.95);
+ctx.fillText('ẋ(t) = −∇φ(x)', 79, 576);
+const fw = ctx.measureText('ẋ(t) = −∇φ(x)').width;
+ctx.fillStyle = 'rgba(26,28,24,0.55)';
+ctx.font = '400 18px "JetBrains Mono", ui-monospace, monospace';
+ctx.fillText('anishgupta.me', 79 + fw + 28, 576);
+
+window.__done = true;
+</script>
+</body>
+</html>
