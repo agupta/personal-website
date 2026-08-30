@@ -7,12 +7,14 @@
 <title>Soul — Anish Gupta</title>
 <style>
 html,body{margin:0;padding:0;background:#ecebe2}
-#wall{position:relative;width:1400px;height:18000px;margin:0 auto;overflow:hidden}
+#wall-viewport{position:relative;width:1400px;height:18000px;margin:0 auto}
+#wall-scale{position:absolute;left:0;top:0;width:1400px;height:18000px;transform-origin:top left}
+#wall{position:relative;width:1400px;height:18000px;overflow:hidden}
 canvas{position:absolute;left:0;top:0;width:1400px;display:block}
 </style>
 </head>
 <body>
-<div id="wall"></div>
+<div id="wall-viewport"><div id="wall-scale"><div id="wall"></div></div></div>
 <script>
 (()=>{
 const Q=new URLSearchParams(location.search);
@@ -1715,8 +1717,19 @@ const IT=[
 
 // ---- render ----
 const wall=document.getElementById('wall');
+const viewport=document.getElementById('wall-viewport');
+const scaleLayer=document.getElementById('wall-scale');
 const dpr=Math.min(window.devicePixelRatio||1,1.6);
 const boxes=Q.has('boxes');
+
+function fitViewport(){
+  const scale=Math.min(1,window.innerWidth/W);
+  viewport.style.width=W*scale+'px';
+  viewport.style.height=HTOT*scale+'px';
+  scaleLayer.style.transform='scale('+scale+')';
+}
+fitViewport();
+window.addEventListener('resize',fitViewport);
 
 function drawBand(b){
   const y0=b*BH;
