@@ -2,19 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
 <meta name="theme-color" content="#ecebe2">
 <title>Soul — Anish Gupta</title>
 <style>
 html,body{margin:0;padding:0;background:#ecebe2}
-#wall-viewport{position:relative;width:1400px;height:18000px;margin:0 auto}
-#wall-scale{position:absolute;left:0;top:0;width:1400px;height:18000px;transform-origin:top left}
-#wall{position:relative;width:1400px;height:18000px;overflow:hidden}
-canvas{position:absolute;left:0;top:0;width:1400px;display:block}
+#wall{position:relative;width:min(1400px,100%);aspect-ratio:1400/18000;margin:0 auto;overflow:hidden}
+canvas{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
-<div id="wall-viewport"><div id="wall-scale"><div id="wall"></div></div></div>
+<div id="wall"></div>
 <script>
 (()=>{
 const Q=new URLSearchParams(location.search);
@@ -1717,24 +1715,14 @@ const IT=[
 
 // ---- render ----
 const wall=document.getElementById('wall');
-const viewport=document.getElementById('wall-viewport');
-const scaleLayer=document.getElementById('wall-scale');
 const dpr=Math.min(window.devicePixelRatio||1,1.6);
 const boxes=Q.has('boxes');
-
-function fitViewport(){
-  const scale=Math.min(1,window.innerWidth/W);
-  viewport.style.width=W*scale+'px';
-  viewport.style.height=HTOT*scale+'px';
-  scaleLayer.style.transform='scale('+scale+')';
-}
-fitViewport();
-window.addEventListener('resize',fitViewport);
 
 function drawBand(b){
   const y0=b*BH;
   const cv=document.createElement('canvas');
-  cv.style.top=y0+'px';cv.style.height=BH+'px';
+  cv.dataset.y0=y0;
+  cv.style.top=(y0/HTOT*100)+'%';
   cv.width=W*dpr;cv.height=BH*dpr;
   wall.appendChild(cv);
   ctx=cv.getContext('2d');
@@ -1845,7 +1833,7 @@ if(Q.has('cov')){
       for(let c=0;c<28;c++){
         let cnt=0;
         for(const cv of cvs){
-          const cy=+cv.style.top.replace('px','');
+          const cy=+cv.dataset.y0;
           const y0=Math.max(yTop,cy),y1=Math.min(yTop+70,cy+1500);
           if(y1<=y0)continue;
           const im=cv.getContext('2d').getImageData(c*50,y0-cy,50,y1-y0).data;
@@ -1878,7 +1866,7 @@ if(Q.has('y'))yoff=+Q.get('y');
 else if(Q.has('band'))yoff=(+Q.get('band'))*BH;
 if(yoff!==null){
   document.body.style.overflow='hidden';
-  wall.style.transform='translateY('+(-yoff)+'px)';
+  wall.style.transform='translateY('+(-yoff*wall.clientWidth/W)+'px)';
 }
 })();
 </script>
