@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{ page.title | escape }} — Anish Gupta</title>
+{% if site.posts.size == 0 %}
+<meta name="robots" content="noindex" />
+<meta http-equiv="refresh" content="0; url=/" />
+{% else %}
+<link rel="canonical" href="{{ page.url | absolute_url }}" />
+{% endif %}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="theme-color" content="#ecebe2" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  body {
+    margin: auto;
+    max-width: 680px;
+    padding: clamp(24px, 5vw, 48px) 22px 80px;
+    background: #ecebe2;
+    color: #1a1c18;
+    font: 21px/1.55 "EB Garamond", Georgia, serif;
+    overflow-wrap: anywhere;
+  }
+  a { color: inherit; text-decoration-color: #92958b; text-underline-offset: 4px; }
+  a:hover, a:focus-visible { color: #376e50; text-decoration-color: currentColor; }
+  nav { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 64px; }
+  nav a:first-child { font-size: 18px; font-weight: 500; text-decoration: none; }
+  nav a + a { font: italic 16px "EB Garamond", Georgia, serif; }
+  h1, h2, h3 { font-weight: 500; line-height: 1.15; }
+  h1 { font-size: clamp(36px, 6vw, 48px); margin: 0 0 32px; }
+  h2, h3 { margin: 1.6em 0 0.5em; }
+  time, code { font-family: "DM Mono", ui-monospace, monospace; }
+  time { font-size: 13px; color: #575c50; }
+  .posts { list-style: none; padding: 0; }
+  .posts li { display: flex; align-items: baseline; gap: 4px 28px; padding: 16px 0; border-top: 1px solid #cccec4; }
+  .posts time { flex: none; }
+  @media (max-width: 520px) { .posts li { flex-direction: column; } }
+  img { max-width: 100%; height: auto; }
+  blockquote { margin-inline: 0; border-left: 2px solid #92958b; padding-left: 1em; }
+  code { font-size: 0.75em; background: #e2e2d8; }
+  pre, table { display: block; overflow-x: auto; }
+  pre { padding: 16px; background: #e2e2d8; line-height: 1.25; }
+  th, td { text-align: left; padding: 4px 12px; border-bottom: 1px solid #cccec4; }
+</style>
+</head>
+<body>
+  <nav>
+    <a href="/">Anish Gupta</a>
+    {% if page.collection == "posts" %}<a href="/blog/">all posts</a>{% endif %}
+  </nav>
+  {% if site.posts.size > 0 %}
+  <main>
+    {% if page.collection == "posts" %}
+    <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+    {% endif %}
+    <h1>{{ page.title | escape }}</h1>
+    {{ content }}
+  </main>
+  {% endif %}
+</body>
+</html>

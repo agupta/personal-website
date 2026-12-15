@@ -1,0 +1,9 @@
+url: https://anishgupta.me
+permalink: /blog/:title/
+future: false
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: blog

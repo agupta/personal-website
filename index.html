@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -31,7 +34,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
 <style>
   /* Base styles describe the desktop layout (≥800px): a fixed 1280×800 stage
      scaled to fit the viewport with a full-bleed canvas backdrop. The mobile
@@ -110,18 +113,19 @@
 
   .section { display: flex; flex-direction: column; gap: 8px; }
   .h2 {
-    font-size: 12px; letter-spacing: 0.24em;
-    text-transform: uppercase; font-weight: 600;
+    font-size: 12px; letter-spacing: 0.22em;
+    text-transform: uppercase; font-weight: 500;
     margin: 0 0 6px;
     color: rgba(26,28,24,0.72);
-    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-family: "DM Mono", ui-monospace, monospace;
   }
   .think-list {
-    margin: 0; padding: 0 0 0 20px;
+    margin: 0; padding: 0 0 0 15px;
     font-size: 17px; line-height: 1.55;
     color: rgba(26,28,24,0.88);
-    list-style-type: "— ";
+    list-style-type: "•\00a0\00a0";
   }
+  .think-list li::marker { color: rgba(26,28,24,0.45); }
 
   .twocol {
     display: grid;
@@ -150,7 +154,7 @@
     font-size: 12px; font-style: italic;
     color: rgba(26,28,24,0.72);
   }
-  .traj-key { font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; }
+  .traj-key { font-family: "DM Mono", ui-monospace, monospace; font-style: normal; }
 
   /* Mobile overrides (<800px). Stage stops being fixed/scaled; the canvas
      stays a full-bleed fixed backdrop and content flows in a single
@@ -203,7 +207,7 @@
       margin: 0;
     }
     .think-list {
-      padding: 0 0 0 18px;
+      padding: 0 0 0 14px;
       font-size: 16px; line-height: 1.5;
     }
 
@@ -241,6 +245,7 @@
         <header class="header">
           <h1 class="brand">Anish Gupta</h1>
           <nav class="nav">
+            {% if site.posts.size > 0 %}<a href="/blog/">blog</a>{% endif %}
             <a href="/soul">soul</a>
             <a rel="me" href="https://github.com/agupta">github</a>
             <a rel="me" href="https://www.linkedin.com/in/anishgupta2/">linkedin</a>
@@ -252,8 +257,8 @@
         <main class="main">
           <p class="lede">
             Quantitative trader. Mathematician by training. I work on systematic
-            crypto and think about<span class="hl"> machines that do their own research</span>
-            &mdash; and how far to trust them.
+            crypto and think about <span class="hl">machines that do their own research</span>,
+            and how far to trust them.
           </p>
 
           <section class="section">
@@ -261,7 +266,7 @@
             <ul class="think-list">
               <li>Whether a model can find alpha nobody handed it.</li>
               <li>Whether it can take an open problem all the way to a proof.</li>
-              <li>How you catch one gaming the metric you gave it &mdash; before it gets good at hiding that.</li>
+              <li>How you catch one gaming the metric you gave it, before it gets good at hiding that.</li>
             </ul>
           </section>
 
@@ -287,7 +292,7 @@
             <section class="col">
               <h2 class="h2">Work</h2>
               <dl class="dl">
-                <dt class="dt">2025&ndash;2026</dt>
+                <dt class="dt">2025&ndash;26</dt>
                 <dd class="dd"><strong>Quant Researcher</strong>, Auros</dd>
                 <dt class="dt">2024&ndash;25</dt>
                 <dd class="dd"><strong>Founder</strong>, <a href="https://0wrap.xyz" class="inline">0wrap.xyz</a> <span class="muted">(wound down)</span></dd>

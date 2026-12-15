@@ -355,8 +355,8 @@ window.setupLossLandscape = function setupLossLandscape(canvas, root, theme) {
     ctx.strokeStyle = t.cursorRing; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 12, 0, Math.PI * 2); ctx.stroke();
 
-    // Tally labels at each minimum — quiet, monospace, only after arrivals.
-    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
+    // Tally labels at each minimum, shown quietly after arrivals.
+    ctx.font = '11px "DM Mono", ui-monospace, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (let m = 0; m < minima.length; m++) {
